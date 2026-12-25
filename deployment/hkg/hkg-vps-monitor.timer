@@ -1,0 +1,10 @@
+[Unit]
+Description=Sample HKG locally every ten minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00 Asia/Shanghai
+AccuracySec=10s
+Persistent=no
+
+[Install]
+WantedBy=timers.target

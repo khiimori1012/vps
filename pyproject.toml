@@ -1,0 +1,15 @@
+[project]
+name = "vps-ops-toolkit"
+version = "1.0.0"
+description = "多节点订阅、健康切换、告警、加密取件与备份恢复演练"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["PyYAML>=6.0", "cryptography>=42"]
+
+[project.optional-dependencies]
+stream = ["websockets>=13"]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+# The root wrapper isolates the drop service from identically named hub modules.
+norecursedirs = [".*", "deployment/mobile-drop/tests", "node_modules", "venv", "release"]

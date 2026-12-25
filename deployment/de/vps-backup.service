@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypt service configuration and online SQLite snapshots
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/vps
+UMask=0077
+EnvironmentFile=-/etc/vps/backup.env
+ExecStart=/usr/bin/python3 -B -m deployment.de.de_backup --create --recipient /etc/vps/backup-recipient.crt
+PrivateTmp=yes
+NoNewPrivileges=yes

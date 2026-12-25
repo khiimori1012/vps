@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notify Hub · 多渠道图文通知站</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+
+  <!-- 加载过渡 -->
+  <div id="view-loading" class="wrap auth-wrap">
+    <div class="card center-box">
+      <div class="brand-title">Notify Hub</div>
+      <div class="brand-sub">正在连接通知站服务...</div>
+    </div>
+  </div>
+
+  <!-- 视图 1：首次初始化（空库站长注册） -->
+  <div id="view-setup" class="wrap auth-wrap hidden">
+    <div class="card card-accent">
+      <div class="auth-head">
+        <div class="brand-title">Notify Hub · 初始化站长账号</div>
+        <div class="brand-sub">https://notify.example.com · 首次启动请先创建管理员账号</div>
+      </div>
+      <div id="setupErr" class="alert alert-err hidden"></div>
+      <form id="setupForm" novalidate>
+        <div class="field">
+          <label for="setupUser">站长用户名</label>
+          <input class="input" id="setupUser" autocomplete="username" placeholder="2~32 位字母、数字、下划线或短横线" required />
+        </div>
+        <div class="field">
+          <label for="setupPass">登录密码（至少 10 位）</label>
+          <input class="input" type="password" id="setupPass" autocomplete="new-password" placeholder="请输入至少 10 位强密码" required />
+        </div>
+        <div class="field">
+          <label for="setupPass2">确认登录密码</label>
+          <input class="input" type="password" id="setupPass2" autocomplete="new-password" placeholder="再次输入登录密码" required />
+        </div>
+        <div class="field hidden" id="setupTokenField">
+          <label for="setupToken">建站引导口令（仅首次初始化需要）</label>
+          <input class="input" type="password" id="setupToken" autocomplete="one-time-code" placeholder="请粘贴服务器受控文件中的一次性引导口令" />
+          <div class="hint">由服务器部署脚本在 <code>/etc/notify-hub/setup.token</code>（0600）生成，首次建站完成后自动永久失效。</div>
+        </div>
+        <button class="btn btn-primary btn-full" type="submit" id="btnSetupSubmit">创建站长账号并进入后台</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 视图 2：日常登录与邀请码注册 -->
+  <div id="view-auth" class="wrap auth-wrap hidden">
+    <div class="card card-accent">
+      <div class="auth-head">
+        <div class="brand-title">Notify Hub · 专属图文通知站</div>
+        <div class="brand-sub">https://notify.example.com · 熟人邀请制</div>
+      </div>
+      <div class="seg-tabs">
+        <button type="button" class="btn btn-primary seg-btn" id="authTabLogin">账号登录</button>
+        <button type="button" class="btn seg-btn" id="authTabReg">邀请码注册</button>
+      </div>
+      <div id="authErr" class="alert alert-err hidden"></div>
+      <form id="authForm" novalidate>
+        <div class="field">
+          <label for="authUser">用户名</label>
+          <input class="input" id="authUser" autocomplete="username" placeholder="请输入用户名" required />
+        </div>
+        <div class="field">
+          <label for="authPass">密码</label>
+          <input class="input" type="password" id="authPass" autocomplete="current-password" placeholder="至少 10 位密码" required />
+        </div>
+        <div class="field hidden" id="inviteField">
+          <label for="authInvite">站长邀请码</label>
+          <input class="input" id="authInvite" autocomplete="off" placeholder="例如：NH-8K4P-2026" />
+          <div class="hint">仅限受邀成员注册，各成员的推送密钥、绑定渠道、群组与历史记录完全隔离。</div>
+        </div>
+        <button class="btn btn-primary btn-full" type="submit" id="btnAuthSubmit">登录通知站</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 视图 3：已登录主控制台 -->
+  <div id="view-main" class="wrap hidden">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-title">
+          <svg class="ico ico-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Notify Hub · 多渠道图文通知站</span>
+        </div>
+        <div class="brand-sub" id="topSubline">https://notify.example.com · 扫码一键同意，文字与原图直达个人与群组</div>
+      </div>
+      <div class="top-right">
+        <div class="user-chip">
+          <span class="dot dot-ok"></span>
+          <span id="currentUserLabel">当前账号</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnLogout">退出登录</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="mainNav" aria-label="主功能导航">
+      <button type="button" class="tab-btn active" data-tab="bindings"><span class="nav-long">1. 通道绑定</span><span class="nav-short">绑定</span></button>
+      <button type="button" class="tab-btn" data-tab="api"><span class="nav-long">2. 公开 API 与发图测试</span><span class="nav-short">发图测试</span></button>
+      <button type="button" class="tab-btn" data-tab="history"><span class="nav-long">3. 推送记录与限时图床</span><span class="nav-short">推送记录</span></button>
+      <button type="button" class="tab-btn hidden" data-tab="admin" id="navAdminBtn"><span class="nav-long">4. 站长管理后台</span><span class="nav-short">站长管理</span></button>
+    </nav>
+
+    <!-- Tab 1: 通道绑定（个人 4 渠道 + 一级多群推送区） -->
+    <section id="tab-bindings">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">个人接收通道（扫码 / 点链接一键绑定）</h2>
+          <p class="sec-desc">无需自己搭建机器人，绑定后文字与原图直接推到你的聊天窗口或收件箱。</p>
+        </div>
+      </div>
+      <div class="grid-2" id="channelGrid"></div>
+
+      <!-- 一期正式功能：多群推送（一级卡片区） -->
+      <div class="section-divider"></div>
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">多群推送（钉钉群 / 飞书群 / 企业微信内部群）</h2>
+            <p class="sec-desc">为不同业务群配置独立标识（slug），在公开 API 中通过 <code>groups</code> 或 <code>group:标识</code> 精准推文推图。</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddGroup">新增群组</button>
+        </div>
+        <div class="alert alert-info">
+          <strong>说明：</strong>普通个人微信群受官方限制不支持自动推送，请使用上方「微信」个人通道接收后手动转发；钉钉群、飞书群与企业微信内部群可在此无限添加多个命名群组，Webhook 地址与加签密钥均加密落库并仅允许官方 HTTPS 域名。
+        </div>
+        <div id="groupList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 公开 API 与发图测试 -->
+    <section id="tab-api" class="hidden">
+      <div class="card stack-gap">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">我的公开推送密钥与调用示例</h2>
+            <p class="sec-desc">程序、脚本或定时任务凭此密钥调用统一接口，即可推送到已开启的个人通道或指定群组。</p>
+          </div>
+          <div class="hint" id="usageSummary"></div>
+        </div>
+        <div class="key-bar">
+          <div class="key-val" id="sendKeyDisplay">nk_••••••••••••</div>
+          <button type="button" class="btn btn-sm" id="btnToggleKey">显隐</button>
+          <button type="button" class="btn btn-sm" id="btnCopyKey">复制密钥</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnResetKey">重置密钥</button>
+        </div>
+
+        <div class="code-toolbar">
+          <button type="button" class="btn btn-sm btn-primary" data-code-tab="1">标准图文 API (curl)</button>
+          <button type="button" class="btn btn-sm" data-code-tab="2">Server酱 兼容格式</button>
+          <button type="button" class="btn btn-sm" data-code-tab="3">Python 示例</button>
+          <button type="button" class="btn btn-sm push-right" id="btnCopyCode">复制代码</button>
+        </div>
+        <pre class="codebox" id="codeSnippet"></pre>
+        <p class="hint">省略全部目标字段会使用默认接收设置。明确传空列表且没有其他目标时，不会投递。</p>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">在线发图文测试</h2>
+            <p class="sec-desc">支持上传最多 3 张图片（PNG / JPEG / WEBP / GIF，单张不超过 5 MB），默认定时自动销毁。</p>
+          </div>
+        </div>
+        <div id="apiNoChannelWarn" class="alert alert-warn hidden">
+          你还没有绑定任何个人通道或添加群组，请先前往「通道绑定」开启至少 1 个接收目标后再测试发送。
+          <button type="button" class="btn btn-sm inline-btn" id="btnJumpBindings">去通道绑定</button>
+        </div>
+        <form id="testSendForm" novalidate>
+          <div class="field">
+            <label for="testTitle">推送标题</label>
+            <input class="input" id="testTitle" value="德国节点巡检正常" />
+          </div>
+          <div class="field">
+            <label for="testBody">正文内容</label>
+            <textarea class="input" id="testBody" rows="3">多渠道图文通知站测试消息：支持同时推送文字与原图，无需关注第三方公众号。</textarea>
+          </div>
+          <div class="field">
+            <label>目标个人通道与群组（请勾选本次发送的目标，上方调用示例将实时同步）</label>
+            <div id="testChannelChecks" class="check-row"></div>
+          </div>
+          <div class="field">
+            <label>附带原图（可选，点选或拖拽，单张不超过 5 MB，最多 3 张）</label>
+            <label class="dropzone" id="imgDropzone" for="imgInput">
+              <span>点击选择或拖拽本地图片（PNG / JPEG / WEBP / GIF，单张不超过 5 MB，最多 3 张）</span>
+              <input type="file" id="imgInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" />
+            </label>
+            <div id="imgErr" class="alert alert-err hidden top-gap"></div>
+            <div class="thumbs" id="thumbList"></div>
+          </div>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" id="btnSendTest">立即发送测试图文</button>
+            <span class="hint" id="sendStatusHint">发送完成后实时展示逐通道耗时与送达回执</span>
+          </div>
+        </form>
+        <div id="testResultBox" class="hidden top-gap"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 推送记录与限时图床 -->
+    <section id="tab-history" class="hidden">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">推送记录与限时图片管理</h2>
+          <p class="sec-desc">逐渠道记录真实送达状态与脱敏原因，可随时提前手动销毁临时图片。</p>
+        </div>
+        <div class="filter-bar">
+          <select class="input input-sm" id="histChannelFilter" aria-label="按通道筛选">
+            <option value="">全部通道与群组</option>
+          </select>
+          <select class="input input-sm" id="histStatusFilter" aria-label="按状态筛选">
+            <option value="">全部状态</option>
+            <option value="sent">全部送达</option>
+            <option value="partial">部分失败</option>
+            <option value="unconfirmed">待核实</option>
+            <option value="failed">发送失败</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btnRefreshHistory">刷新</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- Tab 4: 站长管理后台（仅 admin 可见） -->
+    <section id="tab-admin" class="hidden">
+      <div class="alert alert-info" id="adminCallbackBanner">
+        <div class="cb-grid">
+          <div>
+            <strong>固定出口 IP（企微可信白名单）：</strong>
+            <code id="adminEgressIp">198.51.100.20</code>
+            <button type="button" class="btn btn-xs" data-copy-target="adminEgressIp">复制</button>
+          </div>
+          <div>
+            <strong>微信回调：</strong>
+            <code id="adminWecomCb">https://notify.example.com/callbacks/wecom</code>
+            <button type="button" class="btn btn-xs" data-copy-target="adminWecomCb">复制</button>
+          </div>
+          <div>
+            <strong>飞书事件回调：</strong>
+            <code id="adminFeishuCb">https://notify.example.com/callbacks/feishu</code>
+            <button type="button" class="btn btn-xs" data-copy-target="adminFeishuCb">复制</button>
+          </div>
+          <div>
+            <strong>飞书 OAuth 回调：</strong>
+            <code id="adminFeishuOauthCb">https://notify.example.com/callbacks/feishu/oauth</code>
+            <button type="button" class="btn btn-xs" data-copy-target="adminFeishuOauthCb">复制</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3 stack-gap" id="adminQuotaCards"></div>
+
+      <div class="grid-2 stack-gap" id="adminProviderGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h3 class="sec-title">熟人邀请码管理</h3>
+              <p class="sec-desc">所有受邀成员凭有效邀请码注册，可随时作废未用完的邀请码。</p>
+            </div>
+          </div>
+          <form id="inviteCreateForm" class="invite-form">
+            <input class="input input-sm" id="invNote" placeholder="备注（如：亲友群）" />
+            <input class="input input-sm num-sm" id="invMaxUses" type="number" min="1" max="100" value="5" title="可用次数" />
+            <input class="input input-sm num-sm" id="invHours" type="number" min="1" max="8760" value="168" title="有效小时数" />
+            <button type="submit" class="btn btn-primary btn-sm">生成邀请码</button>
+          </form>
+          <div id="inviteList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h3 class="sec-title">防刷限流与图床保留策略</h3>
+              <p class="sec-desc">修改后立即对所有成员生效，防止服务器带宽、磁盘与发信域名被刷爆。</p>
+            </div>
+          </div>
+          <form id="settingsForm" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="setHourly">单用户每小时推送上限</label>
+                <input class="input" type="number" id="setHourly" min="1" max="10000" value="60" />
+              </div>
+              <div class="field">
+                <label for="setDaily">单用户每日推送上限</label>
+                <input class="input" type="number" id="setDaily" min="1" max="50000" value="200" />
+              </div>
+              <div class="field">
+                <label for="setEmailDaily">单用户每日邮件上限</label>
+                <input class="input" type="number" id="setEmailDaily" min="1" max="5000" value="30" />
+              </div>
+              <div class="field">
+                <label for="setTotalMb">全站图片容量（MB）</label>
+                <input class="input" type="number" id="setTotalMb" min="1" step="any" required />
+              </div>
+              <div class="field">
+                <label for="setUserMb">每人图片容量（MB）</label>
+                <input class="input" type="number" id="setUserMb" min="1" step="any" required />
+              </div>
+              <div class="field">
+                <label for="setFreeMb">磁盘至少保留（MB）</label>
+                <input class="input" type="number" id="setFreeMb" min="0" step="any" required />
+              </div>
+              <div class="field">
+                <label for="setMediaTtl">临时图片自动销毁时间</label>
+                <select class="input" id="setMediaTtl">
+                  <option value="6">6 小时</option>
+                  <option value="24">24 小时（推荐）</option>
+                  <option value="72">72 小时</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">保存限流与清理规则</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card top-gap" id="adminUsersCard">
+        <div class="sec-head">
+          <div>
+            <h3 class="sec-title">站内成员管理</h3>
+            <p class="sec-desc">查看已注册成员、通道与群组绑定概况，可随时停用或恢复普通成员账号（停用后会话与推送密钥立即失效）。</p>
+          </div>
+          <span class="hint" id="adminUsersCount"></span>
+        </div>
+        <div id="adminUsersList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 通用弹窗（扫码绑定 / 邮箱绑定 / 新增编辑群组 / 重置密钥二次确认） -->
+  <div class="modal-mask" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="sec-head modal-head">
+        <h3 class="sec-title" id="modalTitle">操作弹窗</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">关闭</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

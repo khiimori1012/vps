@@ -1,0 +1,43 @@
+[Unit]
+Description=Mobile Drop (127.0.0.1:18086)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -B /opt/mobile-drop/app.py
+LoadCredential=secrets.json:/etc/mobile-drop/secrets.json
+Restart=on-failure
+RestartSec=5s
+User=mobiledrop
+Group=mobiledrop
+WorkingDirectory=/opt/mobile-drop
+StateDirectory=mobile-drop
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=256M
+MemorySwapMax=0
+Environment=MOBILE_DROP_DOMAIN=drop.example.com
+Environment=MALLOC_ARENA_MAX=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+ReadWritePaths=/var/lib/mobile-drop
+ReadOnlyPaths=/opt/mobile-drop
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Notify Hub Cleanup Hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=true
+Unit=notify-hub-cleanup.service
+
+[Install]
+WantedBy=timers.target

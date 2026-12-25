@@ -1,0 +1,16 @@
+name = "ops-edge-switcher"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["fetch_redirect_error"]
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "server-monitor-db"
+database_id = "REPLACE_AT_DEPLOYMENT"
+
+# Inject ZONE_ID, DOMAINS_JSON and POOL_JSON at deployment. Pass only the three approved secrets via --secrets-file.

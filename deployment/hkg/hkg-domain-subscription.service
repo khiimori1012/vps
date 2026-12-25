@@ -1,0 +1,21 @@
+[Unit]
+Description=HKG private VPN subscription and traffic counter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=hkg-domain-subscription
+StateDirectoryMode=0700
+LoadCredential=profile:/etc/vps/subscription.json
+WorkingDirectory=/opt/vps
+EnvironmentFile=/etc/vps/subscription.env
+ExecStart=/usr/bin/python3 -B -m deployment.hkg.unified_sub_service
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

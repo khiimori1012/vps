@@ -1,0 +1,7 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-yaml openssl nginx-light \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /tool
+COPY deployment/de/de_backup.py deployment/de/
+COPY deployment/gatus/gatus_de_config.py deployment/gatus/gatus_orca_config.py deployment/gatus/
+USER 65534:65534

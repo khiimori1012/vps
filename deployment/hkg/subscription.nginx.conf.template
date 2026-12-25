@@ -1,0 +1,17 @@
+# Configure the same path on both subscription hosts. Access URLs contain secrets.
+server {
+    listen 443 ssl;
+    server_name laconnect.example.com deconnect.example.com;
+    ssl_certificate /etc/letsencrypt/live/laconnect.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/laconnect.example.com/privkey.pem;
+    access_log off;
+    error_log /dev/null crit;
+    location ^~ /s/ {
+        proxy_pass http://127.0.0.1:18082;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;
+        proxy_cache off;
+    }
+    location / { return 404; }
+}

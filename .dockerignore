@@ -1,0 +1,7 @@
+**
+!deployment/
+!deployment/de/
+!deployment/gatus/
+!deployment/de/de_backup.py
+!deployment/gatus/gatus_de_config.py
+!deployment/gatus/gatus_orca_config.py

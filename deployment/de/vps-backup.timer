@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted service backup
+
+[Timer]
+OnCalendar=*-*-* 02:20:00
+RandomizedDelaySec=10m
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

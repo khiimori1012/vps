@@ -1,0 +1,65 @@
+# 德国异地看门狗（watch.example.com）Nginx 配置模板（Debian 12 / Nginx 1.22.1）
+
+server {
+    listen 80;
+    server_name watch.example.com;
+    server_tokens off;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 308 https://watch.example.com$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name watch.example.com;
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/watch.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/watch.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=86400" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+
+    location = /robots.txt {
+        auth_basic off;
+        access_log off;
+        default_type text/plain;
+        return 200 "User-agent: *\nDisallow: /\n";
+    }
+
+    # 供美西 LA 对端互盯定时器（watch-de-gatus.timer）匿名探测看门狗存活，不暴露详情数据
+    location = /health {
+        auth_basic off;
+        access_log off;
+        proxy_pass http://127.0.0.1:8082/health;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+    }
+
+    location / {
+        auth_basic "Watchdog Restricted";
+        auth_basic_user_file /etc/gatus/htpasswd;
+        proxy_pass http://127.0.0.1:8082;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+    }
+}

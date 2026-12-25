@@ -1,0 +1,29 @@
+web:
+  address: 127.0.0.1
+  port: 8082
+storage:
+  type: sqlite
+  path: /var/lib/gatus/data.db
+ui:
+  title: 服务状态
+alerting:
+  custom:
+    url: https://sctapi.ftqq.com/${SC_SENDKEY}.send
+    method: POST
+    headers:
+      Content-Type: application/json
+    body: '{"title":"[ENDPOINT_NAME]","desp":"[ALERT_TRIGGERED_OR_RESOLVED]"}'
+    default-alert:
+      enabled: true
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+endpoints:
+  - name: 通知服务
+    group: 服务
+    url: https://notify.example.com/api/health
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: custom

@@ -1,0 +1,42 @@
+[Unit]
+Description=Notify Hub Multi-Channel Notification Service (notify.example.com)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=notifyhub
+Group=notifyhub
+WorkingDirectory=/opt/notify-hub
+ExecStart=/usr/bin/python3 -B /opt/notify-hub/app.py --host 127.0.0.1 --port 18085 --db /var/lib/notify-hub/notify.db --media-dir /var/lib/notify-hub/media --master-key-file /etc/notify-hub/master.key --base-url https://notify.example.com
+Environment=NOTIFY_HUB_DOMAIN=notify.example.com
+Environment=NOTIFY_HUB_EGRESS_IP=198.51.100.20
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Shanghai
+MemoryMax=256M
+MemorySwapMax=0
+Environment=MALLOC_ARENA_MAX=2
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+UMask=0077
+StateDirectory=notify-hub
+StateDirectoryMode=0700
+LoadCredential=master.key:/etc/notify-hub/master.key
+# Keep /etc/notify-hub/setup.token (root:root 0600) in place across restarts; DB setup_completed='1' permanently blocks replay.
+LoadCredential=setup.token:/etc/notify-hub/setup.token
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/notify-hub
+ReadOnlyPaths=/opt/notify-hub
+
+[Install]
+WantedBy=multi-user.target

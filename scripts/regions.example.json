@@ -1,0 +1,31 @@
+{
+  "token": "sample-only-replace-before-use",
+  "regions": {
+    "la": {
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "public": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
+      "short": "0000000000000001",
+      "password": "example-only-la"
+    },
+    "de": {
+      "uuid": "00000000-0000-4000-8000-000000000002",
+      "public": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
+      "short": "0000000000000002",
+      "password": "example-only-de"
+    },
+    "sg": {
+      "uuid": "00000000-0000-4000-8000-000000000003",
+      "public": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
+      "short": "0000000000000003",
+      "password": "example-only-sg",
+      "ip": "203.0.113.40"
+    },
+    "jp": {
+      "uuid": "00000000-0000-4000-8000-000000000004",
+      "public": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
+      "short": "0000000000000004",
+      "password": "example-only-jp",
+      "ip": "203.0.113.30"
+    }
+  }
+}

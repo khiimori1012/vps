@@ -1,0 +1,21 @@
+[Unit]
+Description=Sample HKG service and resource state locally
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=hkg-vps-monitor
+StateDirectoryMode=0700
+BindReadOnlyPaths=-/var/lib/private/hkg-domain-subscription:/run/hkg-sub-state
+EnvironmentFile=-/etc/vps/monitor.env
+LoadCredential=certificate:/etc/vps/monitor-cert.pem
+LoadCredential=serverchan:/etc/hkg-vps-monitor/serverchan-sendkey
+ExecStartPre=+/usr/bin/python3 -B /opt/vps/deployment/hkg/monitor.py units
+ExecStart=/usr/bin/python3 -B /opt/vps/deployment/hkg/monitor.py server
+TimeoutStartSec=75s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

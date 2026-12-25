@@ -1,0 +1,29 @@
+[Unit]
+Description=Notify Hub Hourly Expired Media and Session Cleanup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=notifyhub
+Group=notifyhub
+WorkingDirectory=/opt/notify-hub
+ExecStart=/usr/bin/python3 -B /opt/notify-hub/media.py --cleanup --db /var/lib/notify-hub/notify.db --media-dir /var/lib/notify-hub/media --master-key-file /etc/notify-hub/master.key
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Shanghai
+MemoryMax=128M
+UMask=0077
+StateDirectory=notify-hub
+StateDirectoryMode=0700
+LoadCredential=master.key:/etc/notify-hub/master.key
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/notify-hub
+ReadOnlyPaths=/opt/notify-hub
